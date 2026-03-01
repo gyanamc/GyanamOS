@@ -1,0 +1,22 @@
+# API Server
+fastapi
+uvicorn
+pydantic
+
+# LangGraph & Core
+langgraph
+langchain-core
+langchain-community
+
+# LLM Providers
+langchain-openai
+langchain-google-genai
+
+# Persistence / Memory
+langgraph-checkpoint-postgres
+asyncpg
+pinecone>=6.0.0
+
+# Utilities
+python-dotenv
+httpx

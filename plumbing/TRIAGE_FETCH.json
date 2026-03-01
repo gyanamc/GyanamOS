@@ -1,0 +1,124 @@
+{
+    "name": "TRIAGE_FETCH (Gyanam OS)",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "triage-data",
+                "responseMode": "lastNode",
+                "options": {}
+            },
+            "id": "e1f2g3h4-i5j6-k7l8-m9n0-o1p2q3r4s5t6",
+            "name": "Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 1,
+            "position": [
+                250,
+                300
+            ],
+            "webhookId": "gyanam-triage-fetch"
+        },
+        {
+            "parameters": {
+                "operation": "getAll",
+                "limit": 10,
+                "filters": {
+                    "q": "is:unread"
+                }
+            },
+            "id": "1a2b3c4d-5e6f-7g8h-9i0j-1k2l3m4n5o6p",
+            "name": "Gmail Fetcher",
+            "type": "n8n-nodes-base.gmail",
+            "typeVersion": 2,
+            "position": [
+                450,
+                200
+            ],
+            "credentials": {
+                "gmailOAuth2": {
+                    "id": "YOUR_GMAIL_CREDS_ID",
+                    "name": "Gmail account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "operation": "getAll",
+                "calendar": "primary",
+                "timeMin": "={{ $now }}",
+                "timeMax": "={{ $now.plus({ hours: 24 }) }}"
+            },
+            "id": "z9y8x7w6-v5u4-t3s2-r1q0-p9o8n7m6l5k4",
+            "name": "Calendar Fetcher",
+            "type": "n8n-nodes-base.googleCalendar",
+            "typeVersion": 1,
+            "position": [
+                450,
+                400
+            ],
+            "credentials": {
+                "googleCalendarOAuth2Api": {
+                    "id": "YOUR_CALENDAR_CREDS_ID",
+                    "name": "Google Calendar account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "const emails = $items(\"Gmail Fetcher\").map(item => ({\n  sender: item.json.from,\n  date: item.json.date,\n  snippet: item.json.snippet\n}));\n\nconst events = $items(\"Calendar Fetcher\").map(item => ({\n  summary: item.json.summary,\n  start: item.json.start.dateTime,\n  end: item.json.end.dateTime\n}));\n\nreturn { json: { emails, calendar: events } };"
+            },
+            "id": "merge-node-1234",
+            "name": "Merge Data",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 1,
+            "position": [
+                700,
+                300
+            ]
+        }
+    ],
+    "pinData": {},
+    "connections": {
+        "Webhook": {
+            "main": [
+                [
+                    {
+                        "node": "Gmail Fetcher",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Calendar Fetcher",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Gmail Fetcher": {
+            "main": [
+                [
+                    {
+                        "node": "Merge Data",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Calendar Fetcher": {
+            "main": [
+                [
+                    {
+                        "node": "Merge Data",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": true,
+    "settings": {},
+    "versionId": "1"
+}
